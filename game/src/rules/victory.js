@@ -7,8 +7,20 @@ export function checkOutcome(b) {
   const pests = b.units.filter((u) => u.alive && u.faction === FACTION.PEST);
   if (!pests.length) return { won: true, reason: 'Every pest is out of the garden.' };
   if (!gnomes.length) return { won: false, reason: 'All gnomes were knocked over.', tip: 'Stand in tulips or trenches and let the Tender heal before you push.' };
-  if (b.clock >= b.dusk) return { won: false, reason: `Dusk fell at the sundial with ${pests.length} pest${pests.length > 1 ? 's' : ''} left.`, tip: 'Use the stone path (2 min a step) and cheap actions to act more often.' };
+  if (b.clock >= b.dusk) return { won: false, reason: `Dusk fell at the sundial with ${pests.length} pest${pests.length > 1 ? 's' : ''} left.`, tip: duskTip(b) };
   return null;
+}
+
+// A dusk loss names where the daylight went, from the battle's own tallies.
+function duskTip(b) {
+  const gnomes = b.units.filter((u) => u.faction === FACTION.GNOME);
+  const waits = gnomes.reduce((s, u) => s + u.stats.waits, 0);
+  const waitMin = gnomes.reduce((s, u) => s + u.stats.waitMinutes, 0);
+  const walk = gnomes.reduce((s, u) => s + u.stats.walked, 0);
+  const parts = [];
+  if (waits) parts.push(`${waits} turns without an action cost ${waitMin} min`);
+  parts.push(`walking cost ${walk} min (path stones are 2 min a step)`);
+  return `${parts.join('; ')}. Strike with cheap abilities and keep gnomes on the path.`;
 }
 
 export function starsFor(b) {

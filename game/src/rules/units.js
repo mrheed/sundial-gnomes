@@ -34,7 +34,7 @@ function baseUnit(faction, kind, def, x, y) {
     trail: def.trail ?? null,
     shellsUp: !!def.shellsUp,
     boss: !!def.boss,
-    stats: { dealt: 0, taken: 0, hits: 0, misses: 0, kills: 0, healed: 0, minutes: 0 },
+    stats: { dealt: 0, taken: 0, hits: 0, misses: 0, kills: 0, healed: 0, minutes: 0, waits: 0, waitMinutes: 0, walked: 0 },
     anim: null,
     flash: 0,
     lunge: null,

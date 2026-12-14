@@ -52,10 +52,11 @@ export function drawTitleScreen(ctx, game, t, actions) {
 
   const buttons = [
     ['PLAY CAMPAIGN', actions.campaign],
+    ['SKIRMISH', () => actions.skirmish()],
     ['HOW TO PLAY', actions.help],
   ];
   buttons.forEach(([label, fn], i) => {
-    const bx = 64 + i * 300;
+    const bx = 64 + i * 296;
     const by = 238;
     const sel = game.ui.titleCursor === i;
     ctx.save();

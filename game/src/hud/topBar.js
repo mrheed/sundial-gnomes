@@ -39,7 +39,7 @@ export function drawTopBar(ctx, b, view, t) {
   ctx.fillRect(0, 84, SCREEN_W, 3);
 
   text(ctx, 'SUNDIAL GNOMES', 18, 34, { size: 27, color: PAL.gold, outline: '#1e140a' });
-  text(ctx, `Garden ${b.missionIndex + 1}/${MISSIONS.length}: ${b.mission.name}`, 18, 62, { size: 18, color: PAL.parchment, maxWidth: 290 });
+  text(ctx, b.skirmish ? `Skirmish: ${b.mission.name}` : `Garden ${b.missionIndex + 1}/${MISSIONS.length}: ${b.mission.name}`, 18, 62, { size: 18, color: PAL.parchment, maxWidth: 290 });
   text(ctx, 'EVERY ACTION BURNS DAYLIGHT', 18, 80, { size: 13, color: '#ffb84a' });
 
   drawSundialTimeline(ctx, b, view, t, 318, 1000);

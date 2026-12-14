@@ -4,8 +4,8 @@ import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [chrome, outDir = 'screenshots', only] = process.argv.slice(2);
-const shots = JSON.parse(readFileSync('shots.json', 'utf8')).filter((s) => !only || s.name.includes(only));
+const [chrome, outDir = 'screenshots', only, list = 'shots.json'] = process.argv.slice(2);
+const shots = JSON.parse(readFileSync(list, 'utf8')).filter((s) => !only || s.name.includes(only));
 mkdirSync(outDir, { recursive: true });
 const port = 8790;
 const server = spawn(process.execPath, ['serve.ts', '--port', String(port)], { stdio: 'ignore' });
@@ -21,6 +21,8 @@ let id = 0;
 const pending = new Map();
 ws.addEventListener('message', (e) => {
   const msg = JSON.parse(e.data);
+  if (msg.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', JSON.stringify(msg.params.exceptionDetails).slice(0, 600));
+  if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') console.log('CONSOLE ERROR', JSON.stringify(msg.params.args).slice(0, 400));
   if (msg.id && pending.has(msg.id)) {
     pending.get(msg.id)(msg);
     pending.delete(msg.id);
@@ -28,6 +30,7 @@ ws.addEventListener('message', (e) => {
 });
 const send = (method, params = {}) => new Promise((r) => { const n = ++id; pending.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
 
+await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 for (const s of shots) {
   await send('Page.navigate', { url: `http://127.0.0.1:${port}/${s.query}` });

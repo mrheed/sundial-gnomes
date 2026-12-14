@@ -11,6 +11,7 @@ import { drawLogPanel } from '../hud/logPanel.js';
 import { playerView } from '../battle/playerView.js';
 import { PAL } from '../render/palette.js';
 import { drawUnitTooltip } from '../hud/unitTooltip.js';
+import { drawTutorial } from '../hud/tutorialCoach.js';
 
 export const RIGHT_X = BOARD_X + BOARD_W + 16;
 export const RIGHT_W = SCREEN_W - RIGHT_X - 16;
@@ -33,6 +34,7 @@ export function drawBattleScreen(ctx, game, t) {
   if (ui.showLog) drawLogPanel(ctx, b, RIGHT_X, fy, RIGHT_W, BOARD_H - 370);
   else drawForecastPanel(ctx, b, view, RIGHT_X, fy, RIGHT_W, BOARD_H - 370);
   drawTipCards(ctx, b, view, ui, BOARD_X, BOARD_Y + BOARD_H + 14, SCREEN_W - BOARD_X * 2, SCREEN_H - (BOARD_Y + BOARD_H + 14) - 10);
+  drawTutorial(ctx, b, ui);
   drawUnitTooltip(ctx, b, ui, view);
   ctx.fillStyle = PAL.gold;
 }

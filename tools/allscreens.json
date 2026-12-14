@@ -1,0 +1,11 @@
+[
+  { "name": "a-title.jpg", "query": "?shot=title" },
+  { "name": "b-missions.jpg", "query": "?shot=missions" },
+  { "name": "c-briefing.jpg", "query": "?shot=briefing&m=5" },
+  { "name": "d-skirmish.jpg", "query": "?shot=skirmish" },
+  { "name": "e-help.jpg", "query": "?shot=help" },
+  { "name": "f-lost.jpg", "query": "?shot=lost&m=2" },
+  { "name": "g-end.jpg", "query": "?shot=end&m=3" },
+  { "name": "h-cover.jpg", "query": "?shot=cover" },
+  { "name": "i-play.jpg", "query": "" }
+]

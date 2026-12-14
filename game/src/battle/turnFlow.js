@@ -123,6 +123,11 @@ export function endTurn(b) {
   const cost = turnMinutes(unit, t.moveMinutes, t.abilityKey);
   unit.nextAt = b.clock + cost.total;
   unit.stats.minutes += cost.total;
+  unit.stats.walked += t.moveMinutes;
+  if (!t.abilityKey) {
+    unit.stats.waits++;
+    unit.stats.waitMinutes += cost.total;
+  }
   if (unit.alive) endOfTurn(unit);
   logLine(b, `${unit.name} spent ${cost.total} min; next turn ${clockText(unit.nextAt)}`, 'time');
   b.turn = null;

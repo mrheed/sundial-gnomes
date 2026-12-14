@@ -9,6 +9,8 @@ import { drawPest } from '../render/pestArt.js';
 import { drawGnome } from '../render/gnomeArt.js';
 import { GNOME_CLASSES } from '../data/gnomeClasses.js';
 import { addButton } from '../hud/buttons.js';
+import { DIFFICULTY } from '../data/difficulty.js';
+import { settings } from '../core/settings.js';
 
 const MINI = { '.': '#88bd52', '=': '#c9bba0', f: '#e0506a', H: '#2d5a22', '~': '#2f7fb8', m: '#7a5530', P: '#c4622d', c: '#4b3420', w: '#4aa0d8' };
 
@@ -67,8 +69,8 @@ export function drawMissionSelect(ctx, game, t, actions) {
     text(ctx, `${m.gnomes.length} gnomes vs ${m.pests.length} pests`, x + 220, y + 160, { size: 15, color: '#4a3420' });
     wrapText(ctx, m.blurb, w - 32, 16).slice(0, 3).forEach((l, k) => text(ctx, l, x + 16, y + 194 + k * 20, { size: 16, color: '#4a3420' }));
     const kinds = [...new Set(m.pests.map((p) => p[0]))];
-    kinds.slice(0, 6).forEach((k, n) => drawPest(ctx, { kind: k, boss: PEST_TYPES[k].boss }, x + 34 + n * 56, y + 290, 44, t));
-    m.gnomes.slice(0, 6).forEach(([k], n) => drawGnome(ctx, GNOME_CLASSES[k], x + w - 30 - n * 26, y + 310, 30, t));
+    kinds.slice(0, 6).forEach((k, n) => drawPest(ctx, { kind: k, boss: PEST_TYPES[k].boss }, x + 30 + n * 40, y + 272, 36, t));
+    m.gnomes.slice(0, 6).forEach(([k], n) => drawGnome(ctx, GNOME_CLASSES[k], x + w - 28 - n * 30, y + 306, 34, t));
     if (locked) {
       ctx.save();
       ctx.fillStyle = 'rgba(30,20,10,0.66)';
@@ -77,7 +79,7 @@ export function drawMissionSelect(ctx, game, t, actions) {
       ctx.restore();
       text(ctx, 'LOCKED', x + w / 2, y + h / 2, { size: 34, color: '#ddd', align: 'center' });
       text(ctx, `Clear garden ${i} first`, x + w / 2, y + h / 2 + 30, { size: 18, color: '#ddd', align: 'center' });
-    } else addButton(`m${i}`, x, y, w, h, () => actions.start(i));
+    } else addButton(`m${i}`, x, y, w, h, () => actions.brief(i));
   });
-  text(ctx, '[Esc] back to title', 40, SCREEN_H - 12, { size: 16, color: '#fff' });
+  text(ctx, `[Esc] back to title · [D] difficulty: ${DIFFICULTY[settings.difficulty].name}`, 40, SCREEN_H - 12, { size: 16, color: '#fff' });
 }

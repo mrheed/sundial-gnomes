@@ -8,6 +8,7 @@ import { validTargets } from './rules/attackRange.js';
 import { forecast } from './rules/forecast.js';
 import { unitAt } from './rules/grid.js';
 import { resetPlayerView } from './battle/playerView.js';
+import { generateGarden } from './rules/gardenGenerator.js';
 
 // Found by tools/findScenes.mjs, which scores every gnome turn of many seeded battles.
 export const SCENES = {
@@ -73,6 +74,21 @@ export function setupShot(game) {
     game.ui.missionCursor = 5;
     game.screen = 'missions';
   } else if (shot === 'help') game.screen = 'help';
+  else if (shot === 'briefing') {
+    game.briefing = Number(params.get('m') ?? 5);
+    game.screen = 'briefing';
+  } else if (shot === 'skirmish') {
+    game.skirmish = generateGarden(Number(params.get('seed') ?? 20261214));
+    game.screen = 'skirmish';
+  } else if (shot === 'lost') {
+    const b = createBattle(Number(params.get('m') ?? 2), 2);
+    b.fast = true;
+    b.autoGnomes = true;
+    startBattle(b);
+    advanceUntil(b, () => false, 600);
+    game.battle = b;
+    game.screen = 'end';
+  }
   else if (shot === 'end') {
     const b = finishedBattle(Number(params.get('m') ?? 3), [1, 2, 3, 4, 5, 6]);
     if (b) {

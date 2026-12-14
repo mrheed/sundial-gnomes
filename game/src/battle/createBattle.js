@@ -5,8 +5,9 @@ import { seedInitiative } from '../rules/turnOrder.js';
 import { makeRng } from '../core/rng.js';
 import { COLS, ROWS } from '../core/constants.js';
 
-export function createBattle(missionIndex, seed = 1) {
-  const m = MISSIONS[missionIndex];
+// `missionIndex` is a campaign garden number, or -1 with `custom` holding a generated skirmish garden.
+export function createBattle(missionIndex, seed = 1, custom = null) {
+  const m = custom ?? MISSIONS[missionIndex];
   resetUnitIds();
   const b = {
     missionIndex,
@@ -34,6 +35,8 @@ export function createBattle(missionIndex, seed = 1) {
     banner: null,
     lastEvent: null,
     combos: { conduct: 0, pincer: 0, drown: 0, bump: 0 },
+    skirmish: !!custom,
+    eventsOverride: custom?.events ?? null,
   };
   for (const [kind, x, y] of m.gnomes) b.units.push(makeGnome(kind, x, y));
   for (const [kind, x, y] of m.pests) b.units.push(makePest(kind, x, y));
