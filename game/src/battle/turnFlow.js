@@ -15,6 +15,8 @@ import { showEvents } from './feedback.js';
 import { planTurn } from '../ai/enemyAI.js';
 import { emit } from '../core/events.js';
 import { fireDueEvents, scheduleEvents } from '../rules/gardenEvents.js';
+import { launchProjectile } from '../render/projectiles.js';
+import { startRain } from '../render/weatherFx.js';
 
 export function startBattle(b) {
   scheduleEvents(b);
@@ -44,6 +46,7 @@ export function beginTurn(b) {
       showEvents(b, null, f.effects);
       logLine(b, `${f.label}: ${f.event.note}`, 'time');
       b.banner = { text: f.label, sub: f.event.note, age: 0, life: 2.4 };
+      if (f.event.kind === 'rain' && !b.fast) startRain(b, 3);
       emit('sfx', f.event.kind === 'rain' ? 'soak' : f.event.kind === 'reinforce' ? 'spawn' : 'dig');
     }
     schedule(b, 1.6, () => beginTurn(b));
@@ -108,7 +111,9 @@ export function useAbility(b, unit, abKey, tx, ty) {
   b.turn.acted = true;
   b.turn.abilityKey = abKey;
   b.lastEvent = { user: unit, ability: ab, events, at: b.clock };
-  showEvents(b, unit, events);
+  const flight = b.fast ? 0 : launchProjectile(b, unit, abKey, tx, ty);
+  if (flight > 0) schedule(b, flight, () => showEvents(b, unit, events));
+  else showEvents(b, unit, events);
   describeEvents(b, unit, ab.name, events);
   emit('sfx', abKey);
   const outcome = checkOutcome(b);
@@ -122,6 +127,7 @@ export function endTurn(b) {
   const unit = t.unit;
   const cost = turnMinutes(unit, t.moveMinutes, t.abilityKey);
   unit.nextAt = b.clock + cost.total;
+  (b.history = b.history ?? []).push({ unit, from: b.clock, to: unit.nextAt, ability: t.abilityKey });
   unit.stats.minutes += cost.total;
   unit.stats.walked += t.moveMinutes;
   if (!t.abilityKey) {

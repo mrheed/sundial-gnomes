@@ -9,6 +9,7 @@ import { addButton } from '../hud/buttons.js';
 import { MISSIONS } from '../data/missions.js';
 import { drawMedals } from '../hud/medalBadges.js';
 import { drawConfetti, drawNightSky } from '../render/celebration.js';
+import { drawSundialChart } from '../hud/sundialChart.js';
 
 function backdrop(ctx, won, t) {
   const g = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
@@ -69,7 +70,9 @@ export function drawEndScreen(ctx, game, t, actions) {
   // the garden guard's tallies
   panel(ctx, 40, 478, 1200, 196, 'paper');
   text(ctx, 'THE GARDEN GUARD', 64, 506, { size: 20, color: PAL.gnomeDark });
-  ['Dealt', 'Healed', 'KOs', 'Hits', 'Misses', 'Minutes'].forEach((h, i) => text(ctx, h, 380 + i * 132, 506, { size: 16, color: '#6a4a2a' }));
+  ['Dealt', 'Heal', 'KOs', 'Miss', 'Min'].forEach((h, i) => text(ctx, h, 300 + i * 62, 506, { size: 15, color: '#6a4a2a' }));
+  text(ctx, 'THE DAY ON THE SUNDIAL (bars = turns, grey = waited)', 640, 506, { size: 15, color: '#6a4a2a' });
+  drawSundialChart(ctx, b, 640, 520, 580, 140);
   const gnomes = b.units.filter((u) => u.faction === FACTION.GNOME);
   const mvp = gnomes.reduce((m, u) => (u.stats.dealt + u.stats.healed > m.stats.dealt + m.stats.healed ? u : m), gnomes[0]);
   gnomes.forEach((u, i) => {
@@ -81,7 +84,7 @@ export function drawEndScreen(ctx, game, t, actions) {
       text(ctx, 'MVP', 245, y + 2, { size: 14, color: '#b8741a' });
     }
     const s = u.stats;
-    [s.dealt, s.healed, s.kills, s.hits, s.misses, s.minutes].forEach((v, k) => text(ctx, String(v), 380 + k * 132, y + 2, { size: 17, color: PAL.ink }));
+    [s.dealt, s.healed, s.kills, s.misses, s.minutes].forEach((v, k) => text(ctx, String(v), 300 + k * 62, y + 2, { size: 17, color: PAL.ink }));
   });
 
   const next = won && !b.skirmish && b.missionIndex + 1 < MISSIONS.length;

@@ -1,5 +1,8 @@
 // Moves the drawn units: walks along their path tile by tile, slides after shoves, lunges at a
 // target when striking and flashes when hurt. Rules never wait on this; it only follows them.
+import { updateProjectiles } from './projectiles.js';
+import { updateWeather } from './weatherFx.js';
+
 export const WALK_TILES_PER_SEC = 8;
 
 export function updateMotion(b, dt) {
@@ -27,6 +30,8 @@ export function updateMotion(b, dt) {
     }
     if (u.flash > 0) u.flash = Math.max(0, u.flash - dt);
   }
+  updateProjectiles(b, dt);
+  updateWeather(b, dt);
   for (const f of b.floaters) f.age += dt;
   b.floaters = b.floaters.filter((f) => f.age < f.life);
   for (const p of b.particles) {

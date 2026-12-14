@@ -1,0 +1,11 @@
+[
+  { "name": "live1-walk.jpg", "query": "", "wait": 1200, "actions": [
+    { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 3500 },
+    { "move": [226, 400], "wait": 600 } ] },
+  { "name": "live2-aim.jpg", "query": "", "wait": 1200, "actions": [
+    { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 3500 },
+    { "click": [286, 400], "wait": 900 }, { "key": "1", "wait": 300 }, { "key": "Tab", "wait": 500 } ] },
+  { "name": "live3-after.jpg", "query": "", "wait": 1200, "actions": [
+    { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 400 }, { "key": "Enter", "wait": 3500 },
+    { "click": [286, 400], "wait": 900 }, { "key": "w", "wait": 6000 } ] }
+]

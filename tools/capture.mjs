@@ -37,6 +37,22 @@ for (const s of shots) {
   if (s.w) await send('Emulation.setDeviceMetricsOverride', { width: s.w, height: s.h, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url });
   await sleep(s.wait ?? 2500);
+  for (const a of s.actions ?? []) {
+    if (a.key) {
+      const code = a.key.length === 1 ? `Key${a.key.toUpperCase()}` : a.key;
+      const text = a.key.length === 1 ? a.key : a.key === 'Enter' ? '\r' : undefined;
+      const keyCode = { Enter: 13, Tab: 9, Escape: 27, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39 }[a.key] ?? a.key.toUpperCase().charCodeAt(0);
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: a.key, code, text, windowsVirtualKeyCode: keyCode });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: a.key, code, windowsVirtualKeyCode: keyCode });
+    }
+    if (a.move) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: a.move[0], y: a.move[1] });
+    if (a.click) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: a.click[0], y: a.click[1] });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: a.click[0], y: a.click[1], button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: a.click[0], y: a.click[1], button: 'left', clickCount: 1 });
+    }
+    await sleep(a.wait ?? 250);
+  }
   const res = await send('Page.captureScreenshot', { format: 'jpeg', quality: s.quality ?? 88 });
   const buf = Buffer.from(res.result.data, 'base64');
   writeFileSync(join(outDir, s.name), buf);

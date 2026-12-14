@@ -10,6 +10,10 @@ import { drawFloaters, drawParticles } from './floatingText.js';
 import { drawDuskLight } from './duskLight.js';
 import { pestIntents } from '../ai/enemyIntent.js';
 import { playerView } from '../battle/playerView.js';
+import { drawProjectiles } from './projectiles.js';
+import { drawAmbientLife } from './ambientLife.js';
+import { drawWeather } from './weatherFx.js';
+import { drawDangerMarks } from './dangerMap.js';
 import { roundRect, text } from './draw.js';
 import { PAL } from './palette.js';
 
@@ -29,10 +33,14 @@ export function drawBoard(ctx, b, ui, t) {
   for (let y = 0; y <= b.h; y++) { ctx.moveTo(BOARD_X, BOARD_Y + y * TILE + 0.5); ctx.lineTo(BOARD_X + BOARD_W, BOARD_Y + y * TILE + 0.5); }
   ctx.stroke();
   drawDuskLight(ctx, b);
+  drawAmbientLife(ctx, b, t);
 
   const view = playerView(b, ui);
   if (view) {
-    if (view.reach) drawRegion(ctx, [...view.reach.values()].map((n) => [n.x, n.y]), 'move', t);
+    if (view.reach) {
+      drawRegion(ctx, [...view.reach.values()].map((n) => [n.x, n.y]), 'move', t);
+      drawDangerMarks(ctx, b, view.unit, view.reach);
+    }
     if (view.range) {
       const heal = view.ability.target === 'ally';
       drawRegion(ctx, view.range.filter((r) => !r.blocked).map((r) => [r.x, r.y]), heal ? 'heal' : 'attack', t);
@@ -58,9 +66,11 @@ export function drawBoard(ctx, b, ui, t) {
     drawPathArrow(ctx, [[row.unit.x, row.unit.y], ...s.path], null, s.drown ? '#7fd4ff' : '#ffb35a', label);
   }
   if (ui.keyCursor && ui.hoverTile) drawTargetMark(ctx, ui.hoverTile[0], ui.hoverTile[1], '#ffffff', t);
+  drawProjectiles(ctx, b);
   drawParticles(ctx, b);
   drawFloaters(ctx, b);
   ctx.restore();
+  drawWeather(ctx, b, t);
   if (b.banner) drawBanner(ctx, b.banner);
 }
 
