@@ -21,7 +21,7 @@ export function abilityValue(b, unit, abKey, tx, ty, node) {
   const ab = ABILITIES[abKey];
   if (ab.spawn) {
     const aphids = b.units.filter((u) => u.alive && u.kind === 'aphid').length;
-    return aphids < 4 ? 11 : -5;
+    return aphids < 3 && (b.broods ?? 0) < 3 ? 9 : -5;
   }
   if (ab.terrain) {
     return 0.5;

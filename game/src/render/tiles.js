@@ -3,6 +3,7 @@
 import { TILE } from '../core/constants.js';
 import { PAL } from './palette.js';
 import { tileAt } from '../rules/grid.js';
+import { drawLawnDecor } from './gardenDecor.js';
 
 function hash(x, y, k = 0) {
   let h = (x * 374761393 + y * 668265263 + k * 2147483647) | 0;
@@ -225,9 +226,14 @@ function puddle(ctx, x, y, px, py) {
   ctx.fill();
 }
 
-const PAINTERS = { '.': lawn, '=': path, f: flowers, H: hedge, '~': pond, m: mud, P: pot, c: compost, t: trench, s: slime, w: puddle };
+function lawnTile(ctx, x, y, px, py) {
+  lawn(ctx, x, y, px, py);
+  drawLawnDecor(ctx, x, y, px, py, TILE);
+}
+
+const PAINTERS = { '.': lawnTile, '=': path, f: flowers, H: hedge, '~': pond, m: mud, P: pot, c: compost, t: trench, s: slime, w: puddle };
 
 export function drawTile(ctx, b, x, y, px, py) {
   const ch = tileAt(b, x, y);
-  (PAINTERS[ch] ?? lawn)(ctx, x, y, px, py, b);
+  (PAINTERS[ch] ?? lawnTile)(ctx, x, y, px, py, b);
 }

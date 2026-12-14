@@ -5,7 +5,7 @@ export const MISSIONS = [
   {
     name: 'The Cabbage Rows',
     blurb: 'Slugs in the cabbages. Learn the sundial: every step and swing costs daylight.',
-    start: 8 * 60, dusk: 17 * 60,
+    start: 8 * 60, dusk: 15 * 60,
     map: [
       '..f....f....f.',
       '..f..=====..f.',
@@ -23,7 +23,7 @@ export const MISSIONS = [
   {
     name: 'Lily Pond Lane',
     blurb: 'A pond splits the lawn. Shove pests in: walkers drown. Wet foes take double sparks.',
-    start: 9 * 60, dusk: 18 * 60,
+    start: 9 * 60, dusk: 16 * 60 + 30,
     map: [
       '....f.....f...',
       '..==========..',
@@ -59,7 +59,7 @@ export const MISSIONS = [
   {
     name: 'Compost Corner',
     blurb: 'Pests on compost heal 4 a turn. Hook them off the heap before you hit them.',
-    start: 8 * 60, dusk: 18 * 60,
+    start: 8 * 60, dusk: 17 * 60 + 30,
     map: [
       '.....f..cc....',
       '.==========...',
@@ -77,7 +77,7 @@ export const MISSIONS = [
   {
     name: 'The Greenhouse Steps',
     blurb: 'Pots give high ground (+15% hit, +1 range). Wasps sting from afar; toads swim.',
-    start: 8 * 60, dusk: 19 * 60,
+    start: 8 * 60, dusk: 17 * 60,
     map: [
       'P...f..~~..f..',
       '....f..~~..f.P',
@@ -95,7 +95,7 @@ export const MISSIONS = [
   {
     name: "Rotmaw's Burrow",
     blurb: 'The Grub Matriarch broods aphids every hour. Reach her before dusk ends the day.',
-    start: 6 * 60, dusk: 20 * 60,
+    start: 6 * 60, dusk: 19 * 60,
     map: [
       '..f...HH...c..',
       '.====.HH..ccc.',

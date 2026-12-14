@@ -5,6 +5,8 @@ import { PAL } from '../render/palette.js';
 import { text } from '../render/draw.js';
 import { turnQueue } from '../rules/turnOrder.js';
 import { drawUnitArt } from '../render/unitSprites.js';
+import { upcomingEvents } from '../rules/gardenEvents.js';
+import { drawEventIcon } from '../render/eventIcons.js';
 
 const R = 23;
 
@@ -43,6 +45,8 @@ export function drawSundialTimeline(ctx, b, view, t, x0, x1) {
   const entries = view?.queue
     ? view.queue.filter((e) => !(e.unit === b.active && !e.ghost)).map((e) => ({ unit: e.unit, at: e.at, ghost: !!e.ghost }))
     : turnQueue(b).filter((u) => u !== b.active).map((u) => ({ unit: u, at: u.nextAt }));
+  for (const ev of upcomingEvents(b)) entries.push({ event: ev, at: ev.at });
+  entries.sort((p, q) => p.at - q.at || (p.event ? -1 : 0) - (q.event ? -1 : 0));
   const step = 60;
   let x = x0 + R + 4;
   if (b.active) {
@@ -52,8 +56,22 @@ export function drawSundialTimeline(ctx, b, view, t, x0, x1) {
   }
   for (const e of entries) {
     if (x > x1 - R) break;
-    token(ctx, e.unit, x, ribbonY, t, { ghost: e.ghost });
-    text(ctx, clockText(e.at), x, 80, { size: 15, color: e.ghost ? PAL.gold : '#f6e7c4', align: 'center' });
+    if (e.event) {
+      ctx.save();
+      ctx.fillStyle = '#f6e7c4';
+      ctx.beginPath();
+      ctx.arc(x, ribbonY, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffb84a';
+      ctx.stroke();
+      ctx.restore();
+      drawEventIcon(ctx, e.event.kind, x, ribbonY, 1);
+      text(ctx, clockText(e.at), x, 80, { size: 15, color: '#ffb84a', align: 'center' });
+    } else {
+      token(ctx, e.unit, x, ribbonY, t, { ghost: e.ghost });
+      text(ctx, clockText(e.at), x, 80, { size: 15, color: e.ghost ? PAL.gold : '#f6e7c4', align: 'center' });
+    }
     x += step;
   }
 }

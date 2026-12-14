@@ -32,11 +32,11 @@ export function showEvents(b, user, events) {
         if (t === 'CONDUCT') b.combos.conduct++;
         if (t === 'PINCER') b.combos.pincer++;
       }
-      burst(b, x, y, user.faction === 'gnome' ? '#ffe07a' : '#b6ff6a', 10);
+      burst(b, x, y, user?.faction === 'gnome' ? '#ffe07a' : '#b6ff6a', 10);
       emit('sfx', 'hit');
     } else if (e.kind === 'miss') {
       addFloater(b, x, y, `MISS (${e.chance}%)`, color, 24, 2.2);
-      b.lastMiss = { text: e.reason, at: b.clock, who: user.name, chance: e.chance };
+      b.lastMiss = { text: e.reason, at: b.clock, who: user?.name ?? '?', chance: e.chance };
       emit('sfx', 'miss');
     } else if (e.kind === 'kill' || e.kind === 'drown') {
       addFloater(b, x, y, e.text, color, 30, 2.0);

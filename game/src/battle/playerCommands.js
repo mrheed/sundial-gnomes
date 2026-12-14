@@ -2,7 +2,7 @@
 // undo the walk, or end the turn. Mouse and keyboard both call these.
 import { game } from '../core/state.js';
 import { ABILITIES } from '../data/abilities.js';
-import { isValidTarget } from '../rules/attackRange.js';
+import { isValidTarget, validTargets } from '../rules/attackRange.js';
 import { moveUnit, useAbility, endTurn, undoMove } from './turnFlow.js';
 import { schedule } from './scheduler.js';
 import { playerView } from './playerView.js';
@@ -18,7 +18,27 @@ export function selectAbility(index) {
   const abKey = b.turn.unit.abilities[index];
   if (!abKey) return;
   game.ui.selectedAbility = game.ui.selectedAbility === abKey ? null : abKey;
+  if (game.ui.selectedAbility && (game.ui.keyCursor || !game.ui.hoverTile)) {
+    const first = validTargets(b, b.turn.unit, abKey)[0];
+    if (first) {
+      game.ui.hoverTile = [first.x, first.y];
+      game.ui.keyCursor = true;
+    }
+  }
   emit('sfx', 'click');
+}
+
+// Tab: jump the cursor to the next legal target of the chosen ability.
+export function cycleTarget() {
+  const b = game.battle;
+  if (!ready(b) || !game.ui.selectedAbility) return;
+  const list = validTargets(b, b.turn.unit, game.ui.selectedAbility);
+  if (!list.length) return;
+  const cur = game.ui.hoverTile;
+  const i = cur ? list.findIndex((t) => t.x === cur[0] && t.y === cur[1]) : -1;
+  const next = list[(i + 1) % list.length];
+  game.ui.hoverTile = [next.x, next.y];
+  game.ui.keyCursor = true;
 }
 
 export function cancelSelection() {

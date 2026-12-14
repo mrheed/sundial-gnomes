@@ -57,6 +57,7 @@ export function drawBoard(ctx, b, ui, t) {
     const label = s.drown ? 'DROWNS' : s.bump ? `BUMP +4` : null;
     drawPathArrow(ctx, [[row.unit.x, row.unit.y], ...s.path], null, s.drown ? '#7fd4ff' : '#ffb35a', label);
   }
+  if (ui.keyCursor && ui.hoverTile) drawTargetMark(ctx, ui.hoverTile[0], ui.hoverTile[1], '#ffffff', t);
   drawParticles(ctx, b);
   drawFloaters(ctx, b);
   ctx.restore();

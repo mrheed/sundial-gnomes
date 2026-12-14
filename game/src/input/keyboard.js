@@ -1,8 +1,9 @@
 // Keyboard input for every screen: 1-3 pick abilities, W or Space ends the turn, Z undoes a walk,
 // Esc cancels, L shows the log, H opens help, M mutes; arrows and Enter drive the menus.
-import { selectAbility, cancelSelection, endPlayerTurn, undoPlayerMove } from '../battle/playerCommands.js';
+import { selectAbility, cancelSelection, endPlayerTurn, undoPlayerMove, cycleTarget } from '../battle/playerCommands.js';
 import { unlockAudio, setMuted, audioState } from '../audio/synth.js';
 import { MISSIONS } from '../data/missions.js';
+import { moveCursor, confirmCursor, CURSOR_KEYS } from './tileCursor.js';
 
 export function installKeyboard(game, actions) {
   window.addEventListener('keydown', (e) => {
@@ -31,7 +32,10 @@ export function installKeyboard(game, actions) {
       if (k === 'escape') actions.title();
     } else if (game.screen === 'battle') {
       if (k >= '1' && k <= '3') selectAbility(Number(k) - 1);
-      else if (k === 'w' || k === ' ' || k === 'enter') endPlayerTurn();
+      else if (CURSOR_KEYS[k]) moveCursor(game, ...CURSOR_KEYS[k]);
+      else if (k === 'enter') confirmCursor(game);
+      else if (k === 'tab') cycleTarget();
+      else if (k === 'w' || k === ' ') endPlayerTurn();
       else if (k === 'z' || k === 'backspace') undoPlayerMove();
       else if (k === 'escape') cancelSelection();
       else if (k === 'l') game.ui.showLog = !game.ui.showLog;

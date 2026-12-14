@@ -11,6 +11,7 @@ export function installMouse(canvas, game) {
     const p = toStage(e.clientX, e.clientY);
     game.ui.mouse = p;
     game.ui.hoverTile = game.battle && game.screen === 'battle' ? boardTileAt(p.x, p.y, game.battle) : null;
+    game.ui.keyCursor = false;
     canvas.style.cursor = buttonAt(p.x, p.y) ? 'pointer' : 'default';
   });
   canvas.addEventListener('mousedown', (e) => {

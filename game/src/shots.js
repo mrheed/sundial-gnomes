@@ -1,48 +1,49 @@
-// Screenshot scenes, reached by real play: ?shot=cover|pond|end|title|missions|help. Each battle
-// shot fast-forwards a seeded battle with the planner on both sides until the named moment
-// arrives, then freezes the frame so the capture is a true render of that game state.
+// Screenshot scenes, reached by real play: ?shot=cover|pond|end|title|missions|help. A battle shot
+// replays a seeded battle (the planner playing both sides) up to a recorded turn, selects the named
+// ability and target, and freezes the frame: a true render of a moment the game really reaches.
 import { createBattle } from './battle/createBattle.js';
 import { startBattle } from './battle/turnFlow.js';
 import { advanceUntil } from './battle/autoPlay.js';
 import { validTargets } from './rules/attackRange.js';
-import { pushPlan } from './rules/pushPull.js';
+import { forecast } from './rules/forecast.js';
 import { unitAt } from './rules/grid.js';
 import { resetPlayerView } from './battle/playerView.js';
 
-const central = (p) => p.x >= 2 && p.x <= 11 && p.y >= 1 && p.y <= 7;
-const alive = (b, side) => b.units.filter((u) => u.alive && u.faction === side).length;
-
+// Found by tools/findScenes.mjs, which scores every gnome turn of many seeded battles.
 export const SCENES = {
-  // Late in the boss garden: Fizz can Spark a soaked pest for CONDUCT x2.
-  cover: {
-    mission: 5, seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
-    want: (b) => b.active.kind === 'sage' && b.clock >= 11 * 60 && alive(b, 'pest') >= 4 && alive(b, 'gnome') >= 5 &&
-      validTargets(b, b.active, 'spark').some((t) => unitAt(b, t.x, t.y)?.status.wet && central(t)),
-    aim: (b) => ['spark', validTargets(b, b.active, 'spark').find((t) => unitAt(b, t.x, t.y)?.status.wet)],
-  },
-  // Lily Pond Lane: Bramble lines up a Shield Shove that drowns a pest.
-  pond: {
-    mission: 1, seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
-    want: (b) => b.active.kind === 'warden' && validTargets(b, b.active, 'shove').some((t) => pushPlan(b, b.active, unitAt(b, t.x, t.y), 2).drown),
-    aim: (b) => ['shove', validTargets(b, b.active, 'shove').find((t) => pushPlan(b, b.active, unitAt(b, t.x, t.y), 2).drown)],
-  },
+  cover: { mission: 3, seed: 2, turn: 55, ability: 'spark', tag: 'CONDUCT' },
+  pond: { mission: 1, seed: 14, turn: 56, ability: 'shove', tag: 'DROWNS' },
 };
 
-export function reachScene(name) {
-  const scene = SCENES[name];
-  for (const seed of scene.seeds) {
-    const b = createBattle(scene.mission, seed);
-    b.fast = true;
-    startBattle(b);
-    if (advanceUntil(b, scene.want)) return { b, seed };
+// The best target for an ability that shows the wanted combo tag, preferring a knockout.
+export function bestAim(b, abKey, tag) {
+  const unit = b.active;
+  if (!unit.abilities.includes(abKey)) return null;
+  let best = null;
+  for (const t of validTargets(b, unit, abKey)) {
+    const fc = forecast(b, unit, abKey, t.x, t.y);
+    const row = fc.rows.find((r) => r.foe);
+    if (!row || !row.tags.some((g) => g.startsWith(tag))) continue;
+    const score = (row.kill ? 10 : 0) + row.hit / 10;
+    if (!best || score > best.score) best = { x: t.x, y: t.y, row, score };
   }
-  return null;
+  return best;
+}
+
+export function replayTo(mission, seed, turn) {
+  const b = createBattle(mission, seed);
+  b.fast = true;
+  startBattle(b);
+  const ok = advanceUntil(b, (bb) => bb.turnCount >= turn, 1000);
+  return ok ? b : null;
 }
 
 function freezeBattle(game, b) {
   b.fast = false;
   b.banner = null;
-  for (const f of b.floaters) f.age = 0.35;
+  // keep only the latest callouts so the frame stays readable
+  b.floaters = b.floaters.slice(-2);
+  for (const f of b.floaters) f.age = 0.3;
   game.battle = b;
   game.screen = 'battle';
   resetPlayerView();
@@ -60,7 +61,7 @@ function finishedBattle(mission, seeds) {
   return null;
 }
 
-export function setupShot(game, actions) {
+export function setupShot(game) {
   const params = new URLSearchParams(location.search);
   const shot = params.get('shot');
   if (!shot) return;
@@ -79,14 +80,15 @@ export function setupShot(game, actions) {
       game.screen = 'end';
     }
   } else if (SCENES[shot]) {
-    const found = reachScene(shot);
-    if (!found) return;
-    const { b } = found;
+    const sc = SCENES[shot];
+    const b = replayTo(sc.mission, sc.seed, sc.turn);
+    if (!b) return;
     freezeBattle(game, b);
-    const [abKey, target] = SCENES[shot].aim(b);
-    game.ui.selectedAbility = abKey;
-    game.ui.hoverTile = [target.x, target.y];
+    const aim = bestAim(b, sc.ability, sc.tag);
+    game.ui.selectedAbility = sc.ability;
+    if (aim) game.ui.hoverTile = [aim.x, aim.y];
     game.ui.showLog = params.get('log') === '1';
   }
-  void actions;
 }
+
+export { unitAt };

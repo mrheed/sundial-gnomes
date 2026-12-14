@@ -14,8 +14,10 @@ import { logLine, describeEvents } from './battleLog.js';
 import { showEvents } from './feedback.js';
 import { planTurn } from '../ai/enemyAI.js';
 import { emit } from '../core/events.js';
+import { fireDueEvents, scheduleEvents } from '../rules/gardenEvents.js';
 
 export function startBattle(b) {
+  scheduleEvents(b);
   logLine(b, `Dawn over ${b.mission.name}. Dusk at ${clockText(b.dusk)}.`);
   b.banner = { text: b.mission.name, sub: `Clear the garden before ${clockText(b.dusk)}`, age: 0, life: 2.2 };
   schedule(b, 0.6, () => beginTurn(b));
@@ -35,6 +37,18 @@ export function beginTurn(b) {
   if (b.result) return;
   const unit = nextActor(b);
   if (!unit) return;
+  const fired = fireDueEvents(b, unit.nextAt);
+  if (fired.length) {
+    for (const f of fired) {
+      b.clock = Math.max(b.clock, f.event.at);
+      showEvents(b, null, f.effects);
+      logLine(b, `${f.label}: ${f.event.note}`, 'time');
+      b.banner = { text: f.label, sub: f.event.note, age: 0, life: 2.4 };
+      emit('sfx', f.event.kind === 'rain' ? 'soak' : f.event.kind === 'reinforce' ? 'spawn' : 'dig');
+    }
+    schedule(b, 1.6, () => beginTurn(b));
+    return;
+  }
   b.clock = Math.max(b.clock, unit.nextAt);
   const outcome = checkOutcome(b);
   if (outcome) return finish(b, outcome);

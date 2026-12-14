@@ -6,6 +6,8 @@ import { ABILITIES } from '../data/abilities.js';
 import { addButton } from './buttons.js';
 import { selectAbility, endPlayerTurn, undoPlayerMove } from '../battle/playerCommands.js';
 import { BASE_TURN_MINUTES } from '../core/constants.js';
+import { coachLine } from '../ai/coachAdvice.js';
+import { wrapText } from '../render/draw.js';
 
 function abilityLine(ab) {
   const bits = [];
@@ -58,6 +60,11 @@ export function drawActionMenu(ctx, b, ui, x, y, w, h) {
     ctx.restore();
     if (!used) addButton(`ab${i}`, x + 10, ry, w - 20, rowH, () => selectAbility(i));
   });
+  if (turn.unit.abilities.length <= 2) {
+    const cy = y + 34 + turn.unit.abilities.length * (rowH + 4) + 6;
+    text(ctx, 'COACH', x + 16, cy + 14, { size: 14, color: '#7fd4ff' });
+    wrapText(ctx, coachLine(b), w - 90, 15).slice(0, 2).forEach((l, i) => text(ctx, l, x + 72, cy + 14 + i * 18, { size: 15, color: '#e8f6ff' }));
+  }
   const by = y + h - 38;
   const bw = (w - 30) / 2;
   ctx.save();

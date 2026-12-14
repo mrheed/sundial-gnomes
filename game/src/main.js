@@ -91,5 +91,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-setupShot(game, actions);
+setupShot(game);
 requestAnimationFrame(frame);

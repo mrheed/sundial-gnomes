@@ -41,6 +41,7 @@ export function performAbility(b, user, abKey, tx, ty) {
     return events;
   }
   if (ab.spawn) {
+    b.broods = (b.broods ?? 0) + 1;
     let made = 0;
     for (const [x, y] of neighbours(b, user.x, user.y)) {
       if (made >= 2 || unitAt(b, x, y) || terrainAt(b, x, y).blocksMove) continue;

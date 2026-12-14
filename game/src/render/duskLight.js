@@ -7,8 +7,8 @@ import { inFrenzy } from '../rules/damage.js';
 export function drawDuskLight(ctx, b) {
   const f = daylightFraction(b);
   ctx.save();
-  if (f > 0.45) {
-    const k = (f - 0.45) / 0.55;
+  if (f > 0.3) {
+    const k = (f - 0.3) / 0.7;
     ctx.fillStyle = `rgba(255,${Math.round(140 - k * 60)},40,${0.06 + k * 0.16})`;
     ctx.fillRect(BOARD_X, BOARD_Y, BOARD_W, BOARD_H);
   }
