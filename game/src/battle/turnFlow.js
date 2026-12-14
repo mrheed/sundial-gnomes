@@ -1,20 +1,20 @@
 // The turn loop. The earliest unit on the sundial acts: a gnome waits for your orders, a pest
 // runs its plan. Ending a turn prices it in minutes and moves the unit down the dial.
+import { turnMinutes } from '../rules/daylightCost.js';
+import { nextActor } from '../rules/turnOrder.js';
+import { pathTo } from '../rules/moveRange.js';
+import { performAbility } from '../rules/resolveAction.js';
+import { startOfTurn, endOfTurn } from '../rules/statusTick.js';
+import { checkOutcome, starsFor } from '../rules/victory.js';
+import { leaveTrail } from '../rules/terrainChange.js';
+import { fireDueEvents, scheduleEvents } from '../rules/gardenEvents.js';
+import { planTurn } from '../ai/enemyAI.js';
 import { FACTION, clockText } from '../core/constants.js';
 import { ABILITIES } from '../data/abilities.js';
-import { nextActor } from '../rules/turnOrder.js';
-import { startOfTurn, endOfTurn } from '../rules/statusTick.js';
-import { performAbility } from '../rules/resolveAction.js';
-import { turnMinutes } from '../rules/daylightCost.js';
-import { checkOutcome, starsFor } from '../rules/victory.js';
-import { pathTo } from '../rules/moveRange.js';
-import { leaveTrail } from '../rules/terrainChange.js';
 import { schedule } from './scheduler.js';
 import { logLine, describeEvents } from './battleLog.js';
 import { showEvents } from './feedback.js';
-import { planTurn } from '../ai/enemyAI.js';
 import { emit } from '../core/events.js';
-import { fireDueEvents, scheduleEvents } from '../rules/gardenEvents.js';
 import { launchProjectile } from '../render/projectiles.js';
 import { startRain } from '../render/weatherFx.js';
 

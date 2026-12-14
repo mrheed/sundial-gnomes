@@ -7,7 +7,7 @@ import { MISSIONS } from '../data/missions.js';
 import { moveCursor, confirmCursor, CURSOR_KEYS } from './tileCursor.js';
 import { PAUSE_ITEMS } from '../screens/pauseMenu.js';
 
-const TITLE_ITEMS = 3;
+const TITLE_ITEMS = 4;
 
 function battleKeys(game, actions, k) {
   if (game.paused) {
@@ -42,10 +42,14 @@ export function installKeyboard(game, actions) {
     if (s === 'title') {
       if (k === 'arrowleft') game.ui.titleCursor = (game.ui.titleCursor + TITLE_ITEMS - 1) % TITLE_ITEMS;
       if (k === 'arrowright') game.ui.titleCursor = (game.ui.titleCursor + 1) % TITLE_ITEMS;
-      if (k === 'enter' || k === ' ') [actions.campaign, actions.skirmish, actions.help][game.ui.titleCursor]();
+      if (k === 'enter' || k === ' ') [actions.campaign, () => actions.skirmish(), actions.guide, actions.help][game.ui.titleCursor]();
+      if (k === 'g') actions.guide();
       if (k === 'h') actions.help();
     } else if (s === 'help') {
       actions.back();
+    } else if (s === 'guide') {
+      if (k === 'escape') actions.title();
+      else actions.guidePage();
     } else if (s === 'missions') {
       const n = MISSIONS.length;
       const c = game.ui.missionCursor;

@@ -1,14 +1,14 @@
 // Sundial Gnomes: boot and main loop. Sets up the canvas, sound and input, routes between the
 // title, garden map, briefing, battle, pause, skirmish, end and help screens, and runs the battle
 // clock every frame.
+import { startBattle } from './battle/turnFlow.js';
+import { createBattle } from './battle/createBattle.js';
 import { game } from './core/state.js';
 import { on } from './core/events.js';
 import { loadCampaign, recordResult } from './core/save.js';
 import { settings, loadSettings, saveSettings, cycleSpeed } from './core/settings.js';
 import { setupCanvas, beginFrame } from './render/canvas.js';
 import { clearButtons } from './hud/buttons.js';
-import { createBattle } from './battle/createBattle.js';
-import { startBattle } from './battle/turnFlow.js';
 import { tickTimers, schedule } from './battle/scheduler.js';
 import { updateMotion } from './render/unitMotion.js';
 import { resetPlayerView } from './battle/playerView.js';
@@ -20,6 +20,7 @@ import { drawSkirmishScreen } from './screens/skirmishScreen.js';
 import { drawPauseMenu } from './screens/pauseMenu.js';
 import { drawEndScreen } from './screens/endScreen.js';
 import { drawHelpScreen } from './screens/helpScreen.js';
+import { drawFieldGuide } from './screens/fieldGuide.js';
 import { installMouse } from './input/mouse.js';
 import { installKeyboard } from './input/keyboard.js';
 import { installSfx } from './audio/sfx.js';
@@ -82,6 +83,8 @@ const actions = {
   resume: () => { game.paused = false; },
   speed: () => cycleSpeed(),
   toggleSound: () => { settings.muted = !settings.muted; setMuted(settings.muted); saveSettings(); },
+  guide: () => { game.ui.guidePage = 0; game.screen = 'guide'; },
+  guidePage: () => { game.ui.guidePage = 1 - (game.ui.guidePage ?? 0); },
   difficulty: () => { settings.difficulty = nextDifficulty(settings.difficulty); saveSettings(); },
 };
 
@@ -107,6 +110,7 @@ const DRAW = {
   },
   end: (ctx, t) => drawEndScreen(ctx, game, t, actions),
   help: (ctx) => drawHelpScreen(ctx),
+  guide: (ctx, t) => drawFieldGuide(ctx, game, t, actions),
 };
 
 let last = performance.now();

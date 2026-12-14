@@ -1,5 +1,5 @@
 // Hit chance with every factor named: aim, evade, cover, high ground, mud, slime and smoke.
-// The forecast prints these parts, and a miss quotes the biggest one against you.
+// The forecast prints these parts, and missReason.js quotes the biggest one against you.
 import { terrainAt } from './grid.js';
 import { STATUS } from '../data/statusEffects.js';
 
@@ -17,15 +17,4 @@ export function hitChance(b, user, ab, target, fromX = user.x, fromY = user.y) {
   if (from.high && !tt.high) parts.push({ label: 'High ground', v: 15 });
   const sum = parts.reduce((s, p) => s + p.v, 0);
   return { chance: Math.max(5, Math.min(99, sum)), parts };
-}
-
-// The single most damaging factor in a miss, spoken as a reason the player can act on.
-export function missReason(parts) {
-  const against = parts.filter((p) => p.v < 0).sort((p, q) => p.v - q.v);
-  if (!against.length) return 'Bad luck: nothing stood in the way.';
-  const worst = against[0];
-  if (worst.label.includes('cover')) return `${worst.label} ${worst.v}%: flank it or hook it out.`;
-  if (worst.label.includes('dodge')) return `${worst.label} ${worst.v}%: soak or mud it first.`;
-  if (worst.label.includes('Smoke')) return `Smoke cloud ${worst.v}%: wait it out.`;
-  return `${worst.label} ${worst.v}%.`;
 }

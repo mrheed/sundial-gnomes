@@ -74,6 +74,10 @@ export function setupShot(game) {
     game.ui.missionCursor = 5;
     game.screen = 'missions';
   } else if (shot === 'help') game.screen = 'help';
+  else if (shot === 'guide') {
+    game.ui.guidePage = Number(params.get('page') ?? 0);
+    game.screen = 'guide';
+  }
   else if (shot === 'briefing') {
     game.briefing = Number(params.get('m') ?? 5);
     game.screen = 'briefing';

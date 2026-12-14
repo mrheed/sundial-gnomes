@@ -53,22 +53,23 @@ export function drawTitleScreen(ctx, game, t, actions) {
   const buttons = [
     ['PLAY CAMPAIGN', actions.campaign],
     ['SKIRMISH', () => actions.skirmish()],
+    ['FIELD GUIDE', actions.guide],
     ['HOW TO PLAY', actions.help],
   ];
   buttons.forEach(([label, fn], i) => {
-    const bx = 64 + i * 296;
+    const bx = 64 + i * 228;
     const by = 238;
     const sel = game.ui.titleCursor === i;
     ctx.save();
     ctx.fillStyle = sel ? '#c8372d' : '#7a3a1a';
-    roundRect(ctx, bx, by, 280, 60, 14);
+    roundRect(ctx, bx, by, 216, 60, 14);
     ctx.fill();
     ctx.strokeStyle = '#3a1e0a';
     ctx.lineWidth = 4;
     ctx.stroke();
     ctx.restore();
-    text(ctx, label, bx + 140, by + 40, { size: 26, color: '#fff', align: 'center' });
-    addButton(`title${i}`, bx, by, 280, 60, fn);
+    text(ctx, label, bx + 108, by + 39, { size: 22, color: '#fff', align: 'center' });
+    addButton(`title${i}`, bx, by, 216, 60, fn);
   });
   text(ctx, 'Mouse: click tiles and actions · Keys: 1-3 abilities, W end turn, Z undo, L log, H help, M sound', 64, 338, { size: 18, color: '#fff', outline: '#2a1a0a' });
   text(ctx, '6 gardens · 6 gnome classes · 9 pest kinds · 25 abilities · 11 terrains · 8 combos', 64, 370, { size: 20, color: PAL.gold, outline: '#2a1a0a' });

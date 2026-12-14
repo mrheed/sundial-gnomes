@@ -2,7 +2,7 @@
 // statuses, slides pushed units, drowns, digs, heals and broods. Returns events for the HUD.
 import { ABILITIES } from '../data/abilities.js';
 import { forecast } from './forecast.js';
-import { missReason } from './hitChance.js';
+import { missReason } from './missReason.js';
 import { applyStatus } from './statusTick.js';
 import { digTrench, soakTile } from './terrainChange.js';
 import { neighbours, unitAt, terrainAt } from './grid.js';
