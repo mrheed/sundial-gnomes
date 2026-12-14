@@ -33,7 +33,9 @@ const send = (method, params = {}) => new Promise((r) => { const n = ++id; pendi
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 for (const s of shots) {
-  await send('Page.navigate', { url: `http://127.0.0.1:${port}/${s.query}` });
+  const url = /^(file|https?):/.test(s.query) ? s.query : `http://127.0.0.1:${port}/${s.query}`;
+  if (s.w) await send('Emulation.setDeviceMetricsOverride', { width: s.w, height: s.h, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url });
   await sleep(s.wait ?? 2500);
   const res = await send('Page.captureScreenshot', { format: 'jpeg', quality: s.quality ?? 88 });
   const buf = Buffer.from(res.result.data, 'base64');

@@ -47,7 +47,7 @@ export function drawUnit(ctx, u, t, opts = {}) {
     ctx.ellipse(x, y + 22, 27 + Math.sin(t * 5) * 2, 11, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  drawUnitArt(ctx, u, x, y - 2, TILE * 0.92, t);
+  drawUnitArt(ctx, u, x, y - 3, TILE * 1.0, t);
   if (u.flash > 0) {
     ctx.globalAlpha = u.flash * 1.8;
     ctx.fillStyle = '#ff3a2a';

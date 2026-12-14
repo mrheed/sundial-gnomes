@@ -29,10 +29,12 @@ export function drawHelpScreen(ctx) {
     ['BUMP +4', 'Shove into a hedge, a pot rim or another unit.'],
     ['RALLY +3', 'Hettie\'s horn: every ally within 2 hits harder.'],
     ['HIGH GROUND', 'On a flowerpot: +15% to hit, +1 range.'],
+    ['MUD TRAP', 'Soak turns lawn to mud: the pest is stuck, +15% to hit it.'],
+    ['DOUSE', 'Water puts out BURN; Mend washes off burns and stings.'],
   ];
   combos.forEach(([a, d], i) => {
-    text(ctx, a, 60, 488 + i * 46, { size: 19, color: '#2a6ab8' });
-    text(ctx, d, 220, 488 + i * 46, { size: 17, color: PAL.ink, maxWidth: 380 });
+    text(ctx, a, 60, 484 + i * 36, { size: 18, color: '#2a6ab8' });
+    text(ctx, d, 200, 484 + i * 36, { size: 16, color: PAL.ink, maxWidth: 410 });
   });
   panel(ctx, 640, 76, 600, 704, 'paper');
   text(ctx, 'TERRAIN', 660, 108, { size: 22, color: '#2f6a3a' });

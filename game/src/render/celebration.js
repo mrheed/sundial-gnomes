@@ -20,18 +20,18 @@ export function drawConfetti(ctx, t) {
   ctx.strokeStyle = '#6a4426';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, 10);
-  ctx.quadraticCurveTo(SCREEN_W / 2, 40, SCREEN_W, 10);
+  ctx.moveTo(0, 4);
+  ctx.quadraticCurveTo(SCREEN_W / 2, 16, SCREEN_W, 4);
   ctx.stroke();
-  for (let i = 0; i < 24; i++) {
-    const x = 20 + i * 54;
+  for (let i = 0; i < 30; i++) {
+    const x = 20 + i * 43;
     const k = x / SCREEN_W;
-    const y = 10 + 4 * 30 * k * (1 - k) * 2 * 0.5;
+    const y = 4 + 12 * k * (1 - k) * 2;
     ctx.fillStyle = CONFETTI[i % CONFETTI.length];
     ctx.beginPath();
-    ctx.moveTo(x - 14, y);
-    ctx.lineTo(x + 14, y);
-    ctx.lineTo(x, y + 24);
+    ctx.moveTo(x - 10, y);
+    ctx.lineTo(x + 10, y);
+    ctx.lineTo(x, y + 16);
     ctx.closePath();
     ctx.fill();
   }

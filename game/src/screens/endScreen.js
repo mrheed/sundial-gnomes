@@ -24,6 +24,17 @@ export function drawEndScreen(ctx, game, t, actions) {
   const b = game.battle;
   const won = b.result?.won;
   backdrop(ctx, won, t);
+  const squad = b.units.filter((u) => u.faction === FACTION.GNOME);
+  squad.forEach((u, i) => {
+    const left = i % 2 === 0;
+    const k = Math.floor(i / 2);
+    const x = left ? 130 + k * 70 : SCREEN_W - 130 - k * 70;
+    const hop = won && u.alive ? Math.abs(Math.sin(t * 5 + i)) * 14 : 0;
+    ctx.save();
+    if (!u.alive || !won) ctx.globalAlpha = 0.55;
+    drawGnome(ctx, u, x, 74 - hop, 76, t);
+    ctx.restore();
+  });
   text(ctx, won ? 'VICTORY!' : 'NIGHTFALL', SCREEN_W / 2, 80, { size: 68, color: won ? PAL.gold : '#c9a0ff', align: 'center', outline: '#1e140a', outlineWidth: 12 });
   text(ctx, `${b.mission.name} · ended ${clockText(b.clock)} · dusk ${clockText(b.dusk)}`, SCREEN_W / 2, 118, { size: 22, color: '#fff', align: 'center', outline: '#1e140a' });
 
